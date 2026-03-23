@@ -366,6 +366,26 @@ class SnakeGame:
 
         return reward
 
+    def _get_font(self, size):
+        """Safely get a font, handling platform-specific issues."""
+        # Try specific common fonts first
+        font_names = ["arial", "dejavusans", "freesans", "liberationsans", None]
+
+        for font_name in font_names:
+            try:
+                if font_name is None:
+                    # Use pygame's default font as last resort
+                    return pygame.font.Font(None, size)
+                else:
+                    font = pygame.font.SysFont(font_name, size)
+                    return font
+            except Exception as e:
+                # Continue to next font option
+                continue
+
+        # Absolute fallback
+        return pygame.font.Font(None, size)
+
     def render(self, fps=60, show_danger=False):
         """Render current game state."""
         self.screen.fill(self.colors["background"])
@@ -457,7 +477,7 @@ class SnakeGame:
         pygame.draw.rect(self.screen, (0, 0, 0), food_rect, 1)
 
         # Draw score
-        font = pygame.font.SysFont(None, 30)
+        font = self._get_font(30)
         score_text = font.render(
             f"Score: {self.score}  Steps: {self.steps}", True, self.colors["text"]
         )
@@ -465,7 +485,7 @@ class SnakeGame:
 
         # Game over text
         if self.game_over:
-            game_over_font = pygame.font.SysFont(None, 50)
+            game_over_font = self._get_font(50)
             game_over_text = game_over_font.render("GAME OVER", True, (255, 50, 50))
             text_rect = game_over_text.get_rect(
                 center=(self.width // 2, self.height // 2)
